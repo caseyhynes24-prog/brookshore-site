@@ -117,6 +117,18 @@ section { padding-block: clamp(56px, 8vw, 96px); }
 .hood li b { font-family: var(--display); color: var(--spruce); }
 @media (max-width: 820px) { .hood { grid-template-columns: 1fr; } .hood img { aspect-ratio: 4 / 3; } }
 
+/* Location */
+.loc { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+.map { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.map iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius); background: var(--mist); }
+.map .btn { align-self: flex-start; }
+.near { display: grid; grid-template-columns: 1fr; gap: 20px; min-width: 0; }
+.near h3 { font-size: 1rem; color: var(--maple-dark); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.near ul { list-style: none; padding: 0; margin: 0 0 14px; }
+.near li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.near li b { font-family: var(--display); color: var(--spruce); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) { .loc { grid-template-columns: 1fr; } }
+
 /* Residents + contact */
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
 .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 12px; }

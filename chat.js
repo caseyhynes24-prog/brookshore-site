@@ -4,6 +4,8 @@
 (function () {
   const PHONE = '541-926-0574';
   const LISTINGS = '#available';
+  // AppFolio's application starts from a specific listing; this page lists every open home with an Apply Now button.
+  const APPLY = 'https://albany.appfolio.com/listings';
 
   const answers = [
     { keys: ['rent', 'price', 'cost', 'how much', 'afford'],
@@ -20,14 +22,20 @@
       text: 'Some homes have washer/dryer hookups, and some current listings include a washer and dryer. There are also two remodeled, secure laundry rooms on site with coinless machines.' },
     { keys: ['tour', 'see', 'visit', 'show', 'view'],
       text: `Happy to show you around. Pick a home under <a href="${LISTINGS}">Available now</a> and choose "Ask about it," or call or text ${PHONE}.` },
-    { keys: ['apply', 'application', 'qualif', 'criteria', 'credit', 'income', 'screen'],
-      text: 'You can apply online from any listing under <a href="#available">Available now</a>. Our <a href="docs/rental-criteria.pdf" target="_blank" rel="noopener">rental criteria</a> list exactly what we review.' },
+    { keys: ['apply', 'application', 'applying'],
+      text: `Here's the application: <a href="${APPLY}" target="_blank" rel="noopener">Start your application</a>. Pick the home you want and tap <b>Apply Now</b>; the application fee is $55. It helps to read our <a href="docs/rental-criteria.pdf" target="_blank" rel="noopener">rental criteria</a> first.` },
+    { keys: ['qualif', 'criteria', 'credit', 'income', 'screen', 'requirement'],
+      text: 'Our <a href="docs/rental-criteria.pdf" target="_blank" rel="noopener">rental criteria</a> list exactly what we review, including income, rental history and credit. When you\'re ready, <a href="' + 'https://albany.appfolio.com/listings' + '" target="_blank" rel="noopener">start your application</a>.' },
+    { keys: ['above', 'below', 'upstairs', 'downstairs', 'noise', 'noisy', 'yard', 'condo', 'private'],
+      text: 'Brookshore was built as condos, so nobody lives above or below you, and every home has its own yard.' },
+    { keys: ['grocery', 'groceries', 'safeway', 'fred meyer', 'costco', 'target', 'store', 'shopping', 'chipotle', 'starbucks', 'gym', 'planet fitness', 'nearby', 'close to', 'theater', 'movie', 'urgent care', 'clinic', 'hospital', 'lowe'],
+      text: 'Lots is close by: Planet Fitness and the Samaritan Walk-In Clinic (0.3 mi), Safeway, Chipotle and Starbucks (0.4 mi), Heritage Mall (0.5 mi), Target (0.6 mi), Fred Meyer and Regal movie theater (0.8 mi), Lowe\'s (1.0 mi) and Costco (1.5 mi). See the full list under <a href="#neighborhood">Location</a>.' },
     { keys: ['bedroom', 'floor plan', 'size', 'sq', 'square', 'layout', 'townhome', 'townhouse', 'loft'],
       text: 'We have four layouts: 1-bedroom loft (580 sq ft), 2-bedroom loft (820 sq ft), 2-bedroom townhome with 1.5 baths (800 sq ft) and 3-bedroom townhome with 1.5 baths (1,200 sq ft). See <a href="#floor-plans">Floor plans</a>.' },
     { keys: ['amenit', 'gym', 'fitness', 'pool', 'basketball', 'bbq', 'kinder'],
       text: 'The community has a remodeled fitness room and community center, a basketball court, picnic tables and BBQs, and it\'s right next to Kinder Park and the Periwinkle Creek bike path.' },
     { keys: ['where', 'address', 'location', 'locat', 'direction', 'near', 'bus', 'mall'],
-      text: 'We\'re at 1539 15th Ave SE, Albany, OR 97322: half a block from Heritage Mall, on Albany bus routes, and next to Kinder Park.' },
+      text: 'We\'re at 1539 15th Ave SE, Albany, OR 97322: next to Kinder Park, 0.5 mi from Heritage Mall, and on Albany bus routes. See the map under <a href="#neighborhood">Location</a>.' },
     { keys: ['pay rent', 'portal', 'maintenance', 'repair', 'resident'],
       text: 'Residents can pay rent and submit maintenance requests in the <a href="https://albany.appfolio.com/connect" target="_blank" rel="noopener">resident portal</a>. For an emergency repair, call the office.' },
     { keys: ['safe', 'crime', 'school', 'kids', 'family', 'families', 'student', 'senior', 'quiet', 'neighbors', 'who lives'],
@@ -39,7 +47,7 @@
   ];
 
   const fallback = `I don't have that answer here. The office can help: call or text ${PHONE}, or email <a href="mailto:office@brookshoreapartments.com">office@brookshoreapartments.com</a>.`;
-  const starters = ['What\'s available?', 'How much is rent?', 'Are pets allowed?', 'What utilities are included?', 'Schedule a tour'];
+  const starters = ['What\'s available?', 'How do I apply?', 'How much is rent?', 'Are pets allowed?', 'What\'s nearby?', 'Schedule a tour'];
 
   const panel = document.getElementById('chat-panel');
   const launch = document.getElementById('chat-launch');
@@ -62,7 +70,8 @@
     const t = q.toLowerCase();
     let best = null, score = 0;
     for (const a of answers) {
-      const s = a.keys.filter(k => k.length <= 2 ? new RegExp('\\b' + k + '\\b').test(t) : t.includes(k)).length;
+      // Score by matched keyword length so a specific word ("costco") beats a shorter one it contains ("cost").
+      const s = a.keys.filter(k => k.length <= 2 ? new RegExp('\\b' + k + '\\b').test(t) : t.includes(k)).reduce((n, k) => n + k.length, 0);
       if (s > score) { score = s; best = a; }
     }
     return best ? best.text : fallback;
