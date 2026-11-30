@@ -28,7 +28,7 @@
       text: 'Our <a href="docs/rental-criteria.pdf" target="_blank" rel="noopener">rental criteria</a> list exactly what we review, including income, rental history and credit. When you\'re ready, <a href="' + 'https://albany.appfolio.com/listings' + '" target="_blank" rel="noopener">start your application</a>.' },
     { keys: ['above', 'below', 'upstairs', 'downstairs', 'noise', 'noisy', 'yard', 'condo', 'private'],
       text: 'Brookshore was built as condos, so nobody lives above or below you, and every home has its own yard.' },
-    { keys: ['grocery', 'groceries', 'safeway', 'fred meyer', 'costco', 'target', 'store', 'shopping', 'chipotle', 'starbucks', 'gym', 'planet fitness', 'nearby', 'close to', 'theater', 'movie', 'urgent care', 'clinic', 'hospital', 'lowe'],
+    { keys: ['grocery', 'groceries', 'safeway', 'fred meyer', 'costco', 'target', 'store', 'shopping', 'chipotle', 'starbucks', 'gym', 'planet fitness', 'nearby', 'close to', 'theater', 'movie', 'urgent care', 'clinic', 'hospital', "lowe's", 'lowes'],
       text: 'Lots is close by: Planet Fitness and the Samaritan Walk-In Clinic (0.3 mi), Safeway, Chipotle and Starbucks (0.4 mi), Heritage Mall (0.5 mi), Target (0.6 mi), Fred Meyer and Regal movie theater (0.8 mi), Lowe\'s (1.0 mi) and Costco (1.5 mi). See the full list under <a href="#neighborhood">Location</a>.' },
     { keys: ['bedroom', 'floor plan', 'size', 'sq', 'square', 'layout', 'townhome', 'townhouse', 'loft'],
       text: 'We have four layouts: 1-bedroom loft (580 sq ft), 2-bedroom loft (820 sq ft), 2-bedroom townhome with 1.5 baths (800 sq ft) and 3-bedroom townhome with 1.5 baths (1,200 sq ft). See <a href="#floor-plans">Floor plans</a>.' },
@@ -77,10 +77,66 @@
     return best ? best.text : fallback;
   }
 
-  function ask(q) {
-    if (!q.trim()) return;
+  // AI answers come from the chat server when it's configured (window.BROOKSHORE_CHAT_API in index.html).
+  // If it's not set, slow, or down, the set answers above are used instead.
+  const CHAT_API = window.BROOKSHORE_CHAT_API || '';
+  const history = [];
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function linkify(text) {
+    return escapeHtml(text)
+      .replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+      .replace(/\n/g, '<br>');
+  }
+
+  async function askServer() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const r = await fetch(CHAT_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-12) }),
+        signal: ctrl.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok && !data.reply) throw new Error('chat server ' + r.status);
+      return data.reply;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  let busy = false;
+  async function ask(q) {
+    q = q.trim();
+    if (!q || busy) return;
     add(q, 'me');
-    setTimeout(() => add(reply(q), 'bot'), 250);
+    history.push({ role: 'user', content: q });
+    if (!CHAT_API) {
+      setTimeout(() => add(reply(q), 'bot'), 250);
+      return;
+    }
+    busy = true;
+    const typing = document.createElement('div');
+    typing.className = 'msg bot typing';
+    typing.textContent = 'Typing…';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+    try {
+      const text = await askServer();
+      typing.remove();
+      add(linkify(text), 'bot');
+      history.push({ role: 'assistant', content: text });
+    } catch (e) {
+      typing.remove();
+      add(reply(q), 'bot');
+      history.pop();
+    } finally {
+      busy = false;
+    }
   }
 
   function toggle(open) {

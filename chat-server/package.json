@@ -1,0 +1,17 @@
+{
+  "name": "brookshore-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website chat for Brookshore Apartments (answers from facts.md using Claude)",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}

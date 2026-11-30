@@ -313,6 +313,10 @@
 </div>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+  // Website chat server (AI answers). Leave empty to use the built-in set answers only.
+  window.BROOKSHORE_CHAT_API = location.hostname === 'localhost' ? 'http://localhost:8787/api/chat' : '';
+</script>
 <script src="chat.js"></script>
 </body>
 </html>
