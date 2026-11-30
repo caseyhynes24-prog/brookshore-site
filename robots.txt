@@ -1,0 +1,3 @@
+# Draft site: keep search engines out until it replaces brookshoreapartments.com
+User-agent: *
+Disallow: /
